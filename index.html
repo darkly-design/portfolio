@@ -235,6 +235,9 @@ img,video{display:block;max-width:100%}
 .sk .nw{white-space:nowrap}
 .sk img{display:inline-block;vertical-align:middle;margin-left:clamp(6px,1vw,16px);width:clamp(64px,8vw,160px);aspect-ratio:1;object-fit:contain;opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease,transform .6s cubic-bezier(.22,1,.36,1)}
 .sk li.in img{opacity:1;transform:none;transition-delay:.25s}
+.sk .nw{display:inline-block}
+.sk li.in .nw img{animation:skf 6s ease-in-out 1s infinite}
+@keyframes skf{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -8px;rotate:6deg}}
 @media(max-width:760px){.sk h3{font-weight:700}}
 .sk p{margin:clamp(10px,1vw,18px) 0 0;font-size:clamp(15px,1.15vw,20px);line-height:1.4;color:#a3a3a3;max-width:34em}
 
@@ -303,7 +306,7 @@ img,video{display:block;max-width:100%}
 #lb .lbm img,#lb .lbm video{max-width:100%;max-height:calc(100svh - 170px);width:auto;height:auto;object-fit:contain}
 #lb .lbf{display:flex;justify-content:center;gap:10px;padding:18px}
 #lb .lbf button{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);font-size:20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.sk li):not(.sk img),*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="no-scroll">
@@ -440,6 +443,7 @@ const SKI=[2,1,3,4].map(n=>`assets/skills/t${n}.webp`);
 const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
 let F="all",CVL=null,cur=null;
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in");else if(e.boundingClientRect.top>0)e.target.classList.remove("in")}),{threshold:.2});
+const io3=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.25});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const b=$("b[data-n]",e.target);if(b)count(b)}}),{threshold:.15});
 function count(b){if(b.dataset.done)return;b.dataset.done=1;const n=b.dataset.n==="Y"?new Date().getFullYear()-2020:EXP.length,sup=b.querySelector("sup")?b.querySelector("sup").outerHTML:"",t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/1400),e=1-Math.pow(1-k,3);b.innerHTML=Math.round(n*e)+sup;if(k<1)requestAnimationFrame(f)})()}
 
@@ -457,7 +461,7 @@ function renderAll(){
  $("#edu").innerHTML=`<li><span class="co">${esc(t("edu"))}</span><span class="d">${esc(t("edu2"))} · 2016 — 2020</span></li>`;
  $("#lng").innerHTML=t("lv").map(([a,b])=>`<li><span class="co">${esc(a)}</span><span class="d">${esc(b)}</span></li>`).join("");
  $("#tools").innerHTML=TOOLS.map(([svg,n],i)=>`<li style="--d:${i}">${svg}<span>${esc(n)}</span></li>`).join("");$$("#tools li").forEach(li=>io2.observe(li));
- $("#sk").innerHTML=SK.map((s,i)=>{const w=tx(s.h).split(" "),last=w.pop();return `<li><h3>${w.length?esc(w.join(" "))+" ":""}<span class="nw">${esc(last)}<img src="${SKI[i]}" alt=""></span></h3><p>${esc(tx(s.p))}</p></li>`}).join("");$$("#sk li").forEach(c=>io2.observe(c));
+ $("#sk").innerHTML=SK.map((s,i)=>{const w=tx(s.h).split(" "),last=w.pop();return `<li><h3>${w.length?esc(w.join(" "))+" ":""}<span class="nw">${esc(last)}<img src="${SKI[i]}" alt=""></span></h3><p>${esc(tx(s.p))}</p></li>`}).join("");$$("#sk li").forEach(c=>io3.observe(c));
  if(!CVL)setCV(L);
  $$(".rv").forEach(e=>io.observe(e));
  if(cur)renderCase(cur);
